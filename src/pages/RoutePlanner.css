@@ -1,0 +1,402 @@
+/* ===== Route Planner Page ===== */
+
+.route-planner-page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+/* ── Top Bar (Search + Metrics) ── */
+.rp-top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-dropdown);
+  padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  pointer-events: none; /* Let clicks pass through empty space */
+}
+
+.rp-top-bar > * {
+  pointer-events: auto; /* Re-enable clicks for items */
+}
+
+.search-bar-wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-glass-heavy);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.where-to-input {
+  background: transparent;
+  border: none;
+  flex: 1;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 500;
+  outline: none;
+}
+
+.where-to-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.rp-metrics-row {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rp-metrics-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Map ── */
+.rp-map-area {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  z-index: 0;
+}
+
+.leaflet-map-container {
+  width: 100%;
+  height: 100%;
+}
+
+.glowing-polyline {
+  filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.8));
+}
+
+.bottleneck-pulse {
+  animation: mapPulse 2s infinite;
+}
+
+@keyframes mapPulse {
+  0% { opacity: 1; stroke-width: 0; stroke: currentColor; }
+  50% { opacity: 0.5; stroke-width: 10px; stroke: currentColor; }
+  100% { opacity: 1; stroke-width: 0; stroke: currentColor; }
+}
+
+/* ── AI Pick Wrapper ── */
+.rp-ai-pick-wrapper {
+  position: absolute;
+  bottom: 270px;
+  top: 460px;
+  left: var(--space-3);
+  right: var(--space-3);
+  z-index: var(--z-dropdown);
+  pointer-events: none;
+}
+
+.rp-ai-pick-wrapper > * {
+  pointer-events: auto;
+}
+
+/* ── Destination Info Button ── */
+.rp-dest-info-btn {
+  position: absolute;
+  top: 130px;
+  right: var(--space-3);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-dropdown);
+  transition: all var(--transition-base);
+  border: 1px solid var(--border-subtle);
+}
+
+.rp-dest-info-btn:hover {
+  border-color: var(--cyan-500);
+  box-shadow: var(--glow-cyan);
+}
+
+/* ── Bottom Sheet ── */
+.rp-bottom-sheet {
+  position: fixed;
+  bottom: var(--bottom-nav-height);
+  left: 0;
+  right: 0;
+  z-index: var(--z-overlay);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  transition: max-height var(--transition-slow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rp-bottom-sheet.collapsed {
+  max-height: 48px; /* Fully collapsed to just the handle and title */
+}
+
+.rp-bottom-sheet.expanded {
+  max-height: calc(100vh - var(--bottom-nav-height) - 140px);
+}
+
+.sheet-handle-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--space-2);
+  cursor: pointer;
+  background: transparent;
+}
+
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--border-hover);
+  border-radius: var(--radius-full);
+  margin-bottom: var(--space-2);
+}
+
+.rp-sheet-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 var(--space-3) var(--space-1);
+  color: var(--text-tertiary);
+}
+
+.rp-sheet-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.rp-sheet-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.rp-subsection-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-3);
+}
+
+/* ── Time Comparison Bars ── */
+.time-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.time-bar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.time-bar-row.recommended {
+  padding: var(--space-2);
+  background: rgba(16, 185, 129, 0.05);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+  border-radius: var(--radius-sm);
+  margin: 0 calc(-1 * var(--space-2));
+}
+
+.time-bar-time {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-secondary);
+  min-width: 52px;
+  text-align: right;
+}
+
+.time-bar-track {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.time-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+}
+
+.time-bar-duration {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+  min-width: 44px;
+}
+
+/* ── Directions ── */
+.directions-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.direction-step {
+  display: flex;
+  gap: var(--space-3);
+  min-height: 48px;
+}
+
+.direction-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 14px;
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+
+.direction-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emerald-500);
+  border: 2px solid var(--emerald-400);
+  flex-shrink: 0;
+}
+
+.direction-line {
+  width: 2px;
+  flex: 1;
+  background: rgba(16, 185, 129, 0.15);
+  margin-top: 4px;
+  margin-bottom: -4px;
+}
+
+.direction-content {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  flex: 1;
+}
+
+.direction-step:last-child .direction-content {
+  border-bottom: none;
+}
+
+.direction-instruction {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.direction-meta {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+}
+
+/* ── Bottleneck List ── */
+.rp-bottleneck-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.bottleneck-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.bottleneck-item.severity-high {
+  color: var(--red-400);
+  border-left: 3px solid var(--red-400);
+}
+
+.bottleneck-item.severity-medium {
+  color: var(--amber-400);
+  border-left: 3px solid var(--amber-400);
+}
+
+.bottleneck-item.severity-low {
+  color: var(--cyan-400);
+  border-left: 3px solid var(--cyan-400);
+}
+
+.bottleneck-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.bottleneck-location {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.bottleneck-delay-text {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+}
+
+/* Leaflet Overrides */
+.leaflet-container {
+  background: #0a0e1a !important; /* Force dark background while tiles load */
+}
+.leaflet-control-attribution {
+  background: rgba(0,0,0,0.5) !important;
+  color: #888 !important;
+  font-size: 9px !important;
+}
+.leaflet-control-attribution a {
+  color: #aaa !important;
+}
+
+.custom-leaflet-tooltip {
+  background: var(--bg-glass-heavy) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+  backdrop-filter: blur(8px) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 4px 8px !important;
+  font-family: var(--font-body) !important;
+  font-size: 11px !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+}
+
+.custom-leaflet-tooltip.primary-tooltip {
+  border-color: rgba(6, 182, 212, 0.4) !important;
+  color: var(--cyan-400) !important;
+}
+
+.custom-leaflet-tooltip.error-tooltip {
+  color: var(--red-400) !important;
+}
+
+.custom-leaflet-tooltip::before {
+  display: none !important; /* Remove leaflet's default triangle */
+}
